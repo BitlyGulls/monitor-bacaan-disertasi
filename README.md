@@ -1,16 +1,8 @@
 # Monitor Bacaan Disertasi Jagad
 
-Aplikasi web statis dengan simpan manual ke Google Drive dan dua checklist per artikel: **sudah *skimming*** dan **sudah *deep reading***, dengan grafik progres masing-masing pada 42 bacaan dan per kelompok, pencarian, serta ekspor–impor cadangan JSON.
+Must Read_v1 V9.4 memuat 73 PDF. Skimming berlaku untuk semua bacaan. Deep reading, grafik pendalaman dan filter terkait hanya mencakup 30 Baca Pertama dan 28 Metode Pendukung. Semua 15 Lanjutan Bersyarat cukup skimming.
 
-## Penggunaan
-
-Aplikasi memiliki dua halaman yang dapat dipilih melalui menu di atas: **Checklist Bacaan** untuk daftar artikel, pencarian, filter, dan kedua checkbox; serta **Monitor Bacaan Pribadi** untuk grafik progres total dan per kelompok. Keduanya menggunakan data yang sama. Rute `#checklist` dan `#monitor` menjaga jalur berkas lokal serta penyimpanan centang yang sudah ada.
-
-Buka alamat GitHub Pages repositori ini. *Skimming* dipakai untuk memetakan masalah, data/metode utama, kontribusi, dan relevansi; *deep reading* mencatat penelaahan lebih rinci atas metode, asumsi, validasi, serta keterbatasan. Centang kedua tahap secara terpisah. Satu tahap tidak otomatis mencentang tahap lain.
-
-Grafik tidak menggabungkan kedua tahap menjadi satu persentase. Penyebut 42 menunjukkan ukuran koleksi; ini bukan kewajiban membaca mendalam semua artikel. Gunakan filter **Sudah skimming, belum deep reading** untuk menyeleksi antrean pendalaman. Artikel inti dapat segera dibaca mendalam tanpa menunggu seluruh koleksi selesai dipetakan.
-
-Halaman awal langsung membuka **Checklist Bacaan**. Setiap artikel memuat dua checkbox langsung di HTML, sehingga kotaknya tetap terlihat sebelum skrip berjalan. JavaScript diperlukan untuk perpindahan halaman, penyimpanan, dan pembaruan grafik. Uraian koleksi dapat dibuka melalui **Tentang koleksi dan cara membaca**. Ekspor–impor cadangan dan pengaturan sinkronisasi tersedia di bagian penyimpanan di atas kedua halaman.
+ID 42 bacaan awal tetap sama. Riwayat deep reading kelompok 03 tetap ada dalam JSON dan Drive. Nomor tampilan dapat berubah. Gunakan Buka Google Drive sebelum mengedit di perangkat baru.
 
 Centang tersimpan di browser. Untuk memindahkan progres dari halaman lokal yang lama, pilih **Ekspor progres** di halaman lama, kemudian **Impor progres** di web ini. Cadangan versi 1 tetap diterima: status lama **selesai dibaca** dipertahankan sebagai centang lama yang belum diberi tahap, tanpa dianggap otomatis telah *skimming* atau *deep reading*. Cadangan baru memakai format versi 2 dan mempertahankan tanggal masing-masing tahap. Migrasi penyimpanan browser juga menyimpan salinan data versi 1 pada kunci cadangan `jagad-must-read-v1-progress-before-stages`.
 
@@ -46,7 +38,7 @@ GitHub Pages: cabang `main`, folder `/` (root). Berkas `.nojekyll` menonaktifkan
 
 ## Isi bacaan
 
-Pilihan bacaan berasal dari panduan Must Read_v1 tanggal 12 November 2026. Ini seleksi bacaan, bukan tinjauan sistematis maupun verifikasi ulang metadata penerbit. Pernyataan dan batas penerapan dalam panduan sumber dipertahankan.
+Pilihan bacaan berasal dari manifest Must Read_v1 V9.4. Ini seleksi bacaan, bukan tinjauan sistematis maupun verifikasi ulang metadata penerbit. Pernyataan dan batas penerapan dalam panduan sumber dipertahankan.
 
 PDF lokal, katalog berisi jalur sumber komputer, proposal, dan dokumen penelitian tidak disertakan. Judul membuka DOI penerbit atau pencarian judul apabila DOI belum terverifikasi. Akses teks lengkap mengikuti ketersediaan pada penerbit/perpustakaan.
 

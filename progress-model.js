@@ -1,7 +1,7 @@
 /* Progress format shared by the local page, backups, and GitHub sync. */
-globalThis.JagadProgress = function createProgressModel(readingIds) {
+globalThis.JagadProgress = function createProgressModel(readingIds,deepIds) {
  'use strict';
- const known=new Set(readingIds), fields=['skim','deep','legacy'];
+ const known=new Set(readingIds), eligible=deepIds||known, fields=['skim','deep','legacy'];
  const emptyStage=()=>({completed:false,updatedAt:null});
  const empty=()=>({skim:emptyStage(),deep:emptyStage(),legacy:emptyStage()});
  const dateOK=value=>typeof value==='string'&&Number.isFinite(Date.parse(value));
@@ -38,6 +38,6 @@ globalThis.JagadProgress = function createProgressModel(readingIds) {
    }return patches;
  }
  const pendingLegacy=value=>Boolean(value?.legacy.completed&&!value.skim.updatedAt&&!value.deep.updatedAt);
- function counts(entries,ids=[...known]){return ids.reduce((total,id)=>{const value=entries[id];if(value?.skim.completed)total.skim++;if(value?.deep.completed)total.deep++;if(pendingLegacy(value))total.legacy++;return total;},{skim:0,deep:0,legacy:0});}
+ function counts(entries,ids=[...known]){return ids.reduce((total,id)=>{const value=entries[id];if(value?.skim.completed)total.skim++;if(eligible.has(id)&&value?.deep.completed)total.deep++;if(pendingLegacy(value))total.legacy++;return total;},{skim:0,deep:0,legacy:0});}
  return {empty,validate,validatePatches,merge,diff,counts,pendingLegacy};
 };

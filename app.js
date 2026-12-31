@@ -7,11 +7,12 @@
    let heading=article.previousElementSibling;
    while(heading&&heading.tagName!=='H2')heading=heading.previousElementSibling;
    let group=groups.find(g=>g.heading===heading);
-   if(!group){group={heading,name:heading.textContent.replace(/ — .*/,''),items:[],bars:{}};groups.push(group);}
+   if(!group){group={stages:article.querySelector('[data-stage="deep"]')?stages:stages.slice(0,1),heading,name:heading.textContent.replace(/ — .*/,''),items:[],bars:{}};groups.push(group);}
    const item={article,group,id:article.dataset.readingId||article.querySelector('h3 a').getAttribute('href'),title:article.querySelector('h3').textContent,controls:{}};
    group.items.push(item);return item;
  });
- const model=JagadProgress(items.map(i=>i.id));let progress={},storageOK=true,accountScope=null;
+ const deepIds=new Set(items.filter(i=>i.group.stages.length===2).map(i=>i.id));
+ const model=JagadProgress(items.map(i=>i.id),deepIds);let progress={},storageOK=true,accountScope=null;
  const storageKey=()=>KEY+(accountScope?':account:'+accountScope:'');
  const payload=()=>({schema:SCHEMA,version:VERSION,exportedAt:new Date().toISOString(),entries:progress});
  function message(text,warn=false){$('storage-status').textContent=text;$('storage-status').classList.toggle('warning',warn);}
@@ -34,12 +35,12 @@
  }
  groups.forEach(g=>{
    const section=document.createElement('div');section.className='group-chart';const name=document.createElement('p');name.className='group-chart-name';name.textContent=g.name;section.append(name);
-   stages.forEach(stage=>{const bar=makeBar(stage.name,g.items.length);bar.row.classList.add(stage.key);bar.bar.setAttribute('aria-label',stage.name+' — '+g.name);g.bars[stage.key]=bar;section.append(bar.row);});
+   g.stages.forEach(stage=>{const bar=makeBar(stage.name,g.items.length);bar.row.classList.add(stage.key);bar.bar.setAttribute('aria-label',stage.name+' — '+g.name);g.bars[stage.key]=bar;section.append(bar.row);});
    $('group-bars').append(section);g.summary=document.createElement('span');g.summary.className='section-summary';g.heading.append(g.summary);
  });
  items.forEach((item,index)=>{
    const controls=item.article.querySelector('[data-reading-controls]');
-   stages.forEach(stage=>{
+   item.group.stages.forEach(stage=>{
      const cb=controls.querySelector('[data-stage="'+stage.key+'"]');
      cb.setAttribute('aria-label','Sudah '+stage.name.toLowerCase()+': '+item.title);
      const date=controls.querySelector('[data-stage-date="'+stage.key+'"]');item.controls[stage.key]={checkbox:cb,date};
@@ -51,18 +52,23 @@
  function setBar(bar,done,total){bar.setAttribute('aria-valuenow',done);bar.setAttribute('aria-valuetext',done+' dari '+total+' bacaan');bar.querySelector('.bar-fill').style.width=(done/total*100)+'%';}
  function render(){
    items.forEach(item=>{const value=progress[item.id]||model.empty();
-     stages.forEach(stage=>{const record=value[stage.key],control=item.controls[stage.key];control.checkbox.checked=record.completed;control.date.textContent=record.completed?'Dicentang '+new Date(record.updatedAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'Belum dicentang';});
-     item.article.classList.toggle('is-skimmed',value.skim.completed);item.article.classList.toggle('is-deep',value.deep.completed);item.legacy.hidden=!model.pendingLegacy(value);
+     item.group.stages.forEach(stage=>{const record=value[stage.key],control=item.controls[stage.key];control.checkbox.checked=record.completed;control.date.textContent=record.completed?'Dicentang '+new Date(record.updatedAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'Belum dicentang';});
+     item.article.classList.toggle('is-skimmed',value.skim.completed);item.article.classList.toggle('is-deep',deepIds.has(item.id)&&value.deep.completed);item.legacy.hidden=!model.pendingLegacy(value);
    });
    const counts=model.counts(progress);
-   stages.forEach(stage=>{$(stage.key+'-count').textContent=counts[stage.key];$(stage.key+'-percent').textContent=Math.round(counts[stage.key]/items.length*100)+'%';setBar($(stage.key+'-bar'),counts[stage.key],items.length);});
+   stages.forEach(stage=>{
+     const total=stage.key==='deep'?deepIds.size:items.length;
+     $(stage.key+'-count').textContent=counts[stage.key];
+     $(stage.key+'-percent').textContent=Math.round(counts[stage.key]/total*100)+'%';
+     setBar($(stage.key+'-bar'),counts[stage.key],total);
+   });
    $('legacy-count').hidden=counts.legacy===0;$('legacy-count').textContent=counts.legacy+' centang lama belum diberi tahap; tetap tersimpan dan tidak dimasukkan ke grafik.';
-   groups.forEach(g=>{const c=model.counts(progress,g.items.map(i=>i.id));stages.forEach(stage=>{const bar=g.bars[stage.key],n=c[stage.key];bar.value.textContent=n+' / '+g.items.length+' · '+Math.round(n/g.items.length*100)+'%';setBar(bar.bar,n,g.items.length);});g.summary.textContent='Skimming '+c.skim+'/'+g.items.length+' · Deep reading '+c.deep+'/'+g.items.length;});filter();
+   groups.forEach(g=>{const c=model.counts(progress,g.items.map(i=>i.id));g.stages.forEach(stage=>{const bar=g.bars[stage.key],n=c[stage.key];bar.value.textContent=n+' / '+g.items.length+' · '+Math.round(n/g.items.length*100)+'%';setBar(bar.bar,n,g.items.length);});g.summary.textContent='Skimming '+c.skim+'/'+g.items.length+(g.bars.deep?' · Deep reading '+c.deep+'/'+g.items.length:'');});filter();
  }
  function filter(){
    const query=$('reading-search').value.trim().toLocaleLowerCase('id-ID'),mode=$('reading-filter').value;let count=0;
    items.forEach(item=>{const value=progress[item.id]||model.empty(),s=value.skim.completed,d=value.deep.completed;
-     const matchStage=mode==='all'||(mode==='not-skimmed'&&!s)||(mode==='skim-only'&&s&&!d)||(mode==='not-deep'&&!d)||(mode==='deep'&&d)||(mode==='legacy'&&model.pendingLegacy(value));
+     const matchStage=mode==='all'||(mode==='not-skimmed'&&!s)||deepIds.has(item.id)&&((mode==='skim-only'&&s&&!d)||(mode==='not-deep'&&!d)||(mode==='deep'&&d))||(mode==='legacy'&&model.pendingLegacy(value));
      const matchText=!query||[item.article.querySelector('h3'),...item.article.querySelectorAll('p:not(.legacy-badge)')].some(el=>el.textContent.toLocaleLowerCase('id-ID').includes(query));
      item.article.hidden=!(matchStage&&matchText);if(!item.article.hidden)count++;
    });
